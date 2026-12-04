@@ -1,2 +1,66 @@
+
+{% load static %}
 <!DOCTYPE html>
-<p> Esta es una prueba</p>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gimnasio</title>
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+
+    <header>
+        <h1>Sistema de Gestion de Gimnasio</h1>
+    </header>
+
+    <main>
+
+        <section>
+            <h2>Consultas</h2>
+
+            <button id="clientes">Clientes</button>
+            <button id="entrenadores">Entrenadores</button>
+            <button id="productos">Productos</button>
+            <button id="planes">Planes</button>
+            <button id="ventas">Ventas</button>
+            <button id="estadisticas">Estadisticas</button>
+            <button id="membresias">Membresías activas</button>
+            <button id="membresias-vencidas">Membresías vencidas</button>
+        </section>
+
+        <div id="modal" class="modal">
+            <div class="modal-contenido">
+        
+                <div class="modal-encabezado">
+                    <h2 id="modal-titulo">Título</h2>
+                    <button id="modal-cerrar">Cerrar</button>
+                </div>
+        
+                <div id="modal-cuerpo">
+                    <!-- Aquí aparecerán las tablas -->
+                </div>
+        
+            </div>
+        </div>
+
+        <section>
+            <h2>Operaciones</h2>
+
+            <button>Registrar cliente</button>
+            <button>Registrar entrenador</button>
+            <button>Registrar producto</button>
+            <button>Registrar ejercicio</button>
+            <button>Registrar membresia</button>
+            <button>Registrar pago</button>
+            <button>Registrar asistencia</button>
+            <button>Registrar rutina</button>
+
+        </section>
+
+    </main>
+
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
