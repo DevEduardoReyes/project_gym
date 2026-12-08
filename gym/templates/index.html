@@ -6,8 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Gimnasio</title>
-
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
 
@@ -25,25 +24,17 @@
             <button id="productos">Productos</button>
             <button id="planes">Planes</button>
             <button id="ventas">Ventas</button>
-            <button id="estadisticas">Estadisticas</button>
             <button id="membresias">Membresías activas</button>
             <button id="membresias-vencidas">Membresías vencidas</button>
+            <button id="ingresos-planes">Ingresos por plan</button>
+            <button id="planes-mas-contratados">Planes mas contratados</button>
+            <button id="membresias-por-vencer">Membresias por vencer</button>
+            <button id="ejercicios">Ejercicios</button>
+            <button id="rutinas">Rutinas</button>
+            <button id="clientes-mas-asistencia">Clientes con mayor asistencia</button>
+            <button id="entrenadores-mas-clientes">Entrenadores mas solicitados</button>
+            <button id="productos-mas-vendidos">Productos con mas ventas</button>
         </section>
-
-        <div id="modal" class="modal">
-            <div class="modal-contenido">
-        
-                <div class="modal-encabezado">
-                    <h2 id="modal-titulo">Título</h2>
-                    <button id="modal-cerrar">Cerrar</button>
-                </div>
-        
-                <div id="modal-cuerpo">
-                    <!-- Aquí aparecerán las tablas -->
-                </div>
-        
-            </div>
-        </div>
 
         <section>
             <h2>Operaciones</h2>
@@ -56,8 +47,20 @@
             <button>Registrar pago</button>
             <button>Registrar asistencia</button>
             <button>Registrar rutina</button>
-
         </section>
+
+        <div id="modal" class="modal">
+            <div class="modal-contenido">
+
+                <div class="modal-encabezado">
+                    <h2 id="modal-titulo">Título</h2>
+                    <button id="modal-cerrar">Cerrar</button>
+                </div>
+
+                <div id="modal-cuerpo"></div>
+
+            </div>
+        </div>
 
     </main>
 
