@@ -387,3 +387,997 @@ document.getElementById('clientes-mas-asistencia').addEventListener('click', asy
         abrirModal('Error', `<p>${esc(error.message)}</p>`);
     }
 });  
+
+//INICIO DE LOS INSERTS O REGISTROS
+
+function formularioEntrenador() {
+
+    const formulario = `
+        <form id="form-entrenador">
+
+            <label>Nombre:</label>
+            <input type="text" name="nombre" required>
+
+            <label>DNI:</label>
+            <input type="text" name="dni" required>
+
+            <label>Teléfono:</label>
+            <input type="text" name="telefono" required>
+
+            <button type="submit">
+                Registrar entrenador
+            </button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar entrenador', formulario);
+
+    document.getElementById('form-entrenador')
+        .addEventListener('submit', registrarEntrenador);
+}
+
+
+document.getElementById('registrar-entrenador')
+    .addEventListener('click', () => {
+
+        formularioEntrenador();
+
+    });
+
+async function registrarEntrenador(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        nombre: formulario.elements.namedItem('nombre').value,
+        dni: formulario.elements.namedItem('dni').value,
+        telefono: formulario.elements.namedItem('telefono').value
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}entrenadores/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar entrenador');
+        }
+
+        abrirModal(
+            'Registro exitoso',
+            `
+                <p>${esc(resultado.mensaje)}</p>
+                <p>ID asignado: ${esc(resultado.id_entrenador)}</p>
+            `
+        );
+
+    } catch (error) {
+
+        abrirModal(
+            'Error',
+            `<p>${esc(error.message)}</p>`
+        );
+
+    }
+}
+
+
+
+
+function formularioCliente() {
+
+    const formulario = `
+        <form id="form-cliente">
+
+            <label>Nombre:</label>
+            <input type="text" name="nombre" required>
+
+            <label>DNI:</label>
+            <input type="text" name="dni" required>
+
+            <label>RTN:</label>
+            <input type="text" name="rtn">
+
+            <label>Teléfono:</label>
+            <input type="text" name="telefono" required>
+
+            <label>ID Entrenador:</label>
+            <input type="number" name="id_entrenador" min="1" required>
+
+            <button type="submit">Registrar cliente</button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar cliente', formulario);
+
+    document.getElementById('form-cliente')
+        .addEventListener('submit', registrarCliente);
+}
+
+
+document.getElementById('registrar-cliente')
+    .addEventListener('click', () => {
+
+        formularioCliente();
+
+    });
+
+
+async function registrarCliente(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        nombre: formulario.elements.namedItem('nombre').value,
+        dni: formulario.elements.namedItem('dni').value,
+        rtn: formulario.elements.namedItem('rtn').value,
+        telefono: formulario.elements.namedItem('telefono').value,
+        id_entrenador: Number(formulario.elements.namedItem('id_entrenador').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}clientes/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar cliente');
+        }
+
+        abrirModal(
+            'Registro exitoso',
+            `
+                <p>${esc(resultado.mensaje)}</p>
+                <p>ID asignado: ${esc(resultado.id_cliente)}</p>
+            `
+        );
+
+    } catch (error) {
+
+        abrirModal(
+            'Error',
+            `<p>${esc(error.message)}</p>`
+        );
+
+    }
+}
+
+
+
+function formularioProducto() {
+
+    const formulario = `
+        <form id="form-producto">
+
+            <label>Nombre:</label>
+            <input type="text" name="nombre" required>
+
+            <label>Precio unitario:</label>
+            <input type="number" name="precio_unitario" min="0" step="0.01" required>
+
+            <label>Descripción:</label>
+            <textarea name="descripcion" required></textarea>
+
+            <label>Existencias:</label>
+            <input type="number" name="existencias" min="0" step="1" required>
+
+            <button type="submit">Registrar producto</button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar producto', formulario);
+
+    document.getElementById('form-producto')
+        .addEventListener('submit', registrarProducto);
+}
+
+
+document.getElementById('registrar-producto')
+    .addEventListener('click', () => {
+
+        formularioProducto();
+
+    });
+
+
+async function registrarProducto(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        nombre: formulario.elements.namedItem('nombre').value,
+        precio_unitario: Number(formulario.elements.namedItem('precio_unitario').value),
+        descripcion: formulario.elements.namedItem('descripcion').value,
+        existencias: Number(formulario.elements.namedItem('existencias').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}productos/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar producto');
+        }
+
+        abrirModal(
+            'Registro exitoso',
+            `
+                <p>${esc(resultado.mensaje)}</p>
+                <p>ID asignado: ${esc(resultado.id_producto)}</p>
+            `
+        );
+
+    } catch (error) {
+
+        abrirModal(
+            'Error',
+            `<p>${esc(error.message)}</p>`
+        );
+
+    }
+}
+
+
+
+
+function formularioEjercicio() {
+
+    const formulario = `
+        <form id="form-ejercicio">
+
+            <label>Nombre del ejercicio:</label>
+            <input type="text" name="nombre_ejercicio" required>
+
+            <label>Descripción:</label>
+            <textarea name="descripcion" required></textarea>
+
+            <label>Duración:</label>
+            <input type="text" name="duracion" required>
+
+            <button type="submit">Registrar ejercicio</button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar ejercicio', formulario);
+
+    document.getElementById('form-ejercicio')
+        .addEventListener('submit', registrarEjercicio);
+}
+
+
+document.getElementById('registrar-ejercicio')
+    .addEventListener('click', () => {
+
+        formularioEjercicio();
+
+    });
+
+
+async function registrarEjercicio(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        nombre_ejercicio: formulario.elements.namedItem('nombre_ejercicio').value,
+        descripcion: formulario.elements.namedItem('descripcion').value,
+        duracion: formulario.elements.namedItem('duracion').value
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}ejercicios/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar ejercicio');
+        }
+
+        abrirModal(
+            'Registro exitoso',
+            `
+                <p>${esc(resultado.mensaje)}</p>
+                <p>ID asignado: ${esc(resultado.id_ejercicio)}</p>
+            `
+        );
+
+    } catch (error) {
+
+        abrirModal(
+            'Error',
+            `<p>${esc(error.message)}</p>`
+        );
+
+    }
+}
+
+
+
+function formularioMembresia() {
+    const formulario = `
+        <form id="form-membresia">
+
+            <label>Fecha de inicio:</label>
+            <input type="date" name="fecha_inicio" required>
+
+            <label>Fecha de vencimiento:</label>
+            <input type="date" name="fecha_vencimiento" required>
+
+            <label>Estado:</label>
+            <select name="estado" required>
+                <option value="activa">Activa</option>
+                <option value="vencida">Vencida</option>
+            </select>
+
+            <label>ID del plan:</label>
+            <input type="number" name="id_plan" min="1" required>
+
+            <label>ID del cliente:</label>
+            <input type="number" name="id_cliente" min="1" required>
+
+            <button type="submit">Registrar membresía</button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar membresía', formulario);
+
+    document.getElementById('form-membresia')
+        .addEventListener('submit', registrarMembresia);
+}
+
+
+document.getElementById('registrar-membresia')
+    .addEventListener('click', () => {
+        formularioMembresia();
+    });
+
+
+async function registrarMembresia(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        fecha_inicio: formulario.elements.namedItem('fecha_inicio').value,
+        fecha_vencimiento: formulario.elements.namedItem('fecha_vencimiento').value,
+        estado: formulario.elements.namedItem('estado').value,
+        id_plan: Number(formulario.elements.namedItem('id_plan').value),
+        id_cliente: Number(formulario.elements.namedItem('id_cliente').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}membresias/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar membresía');
+        }
+
+        abrirModal('Registro exitoso',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID asignado: ${esc(resultado.id_membresia)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+}
+
+function formularioPago() {
+    const formulario = `
+        <form id="form-pago">
+
+            <label>Monto:</label>
+            <input type="number" name="monto" min="0" step="0.01" required>
+
+            <label>Fecha:</label>
+            <input type="date" name="fecha" required>
+
+            <label>ID de membresía:</label>
+            <input type="number" name="id_membresia" min="1" required>
+
+            <button type="submit">Registrar pago</button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar pago', formulario);
+
+    document.getElementById('form-pago')
+        .addEventListener('submit', registrarPago);
+}
+
+
+document.getElementById('registrar-pago')
+    .addEventListener('click', () => {
+        formularioPago();
+    });
+
+
+async function registrarPago(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        monto: Number(formulario.elements.namedItem('monto').value),
+        fecha: formulario.elements.namedItem('fecha').value,
+        id_membresia: Number(formulario.elements.namedItem('id_membresia').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}pagos/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar pago');
+        }
+
+        abrirModal('Registro exitoso',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID asignado: ${esc(resultado.id_pago)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+}
+
+
+function formularioAsistencia() {
+    const formulario = `
+        <form id="form-asistencia">
+
+            <label>Control de asistencia:</label>
+            <select name="control_asistencia" required>
+                <option value="presente">Presente</option>
+                <option value="ausente">Ausente</option>
+            </select>
+
+            <label>Fecha:</label>
+            <input type="date" name="fecha" required>
+
+            <label>ID del cliente:</label>
+            <input type="number" name="id_cliente" min="1" required>
+
+            <button type="submit">Registrar asistencia</button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar asistencia', formulario);
+
+    document.getElementById('form-asistencia')
+        .addEventListener('submit', registrarAsistencia);
+}
+
+
+document.getElementById('registrar-asistencia')
+    .addEventListener('click', () => {
+        formularioAsistencia();
+    });
+
+
+async function registrarAsistencia(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        control_asistencia: formulario.elements.namedItem('control_asistencia').value,
+        fecha: formulario.elements.namedItem('fecha').value,
+        id_cliente: Number(formulario.elements.namedItem('id_cliente').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}asistencia/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar asistencia');
+        }
+
+        abrirModal('Registro exitoso',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID asignado: ${esc(resultado.id_asistencia)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+}
+
+
+function formularioRutina() {
+
+    const formulario = `
+        <form id="form-rutina">
+
+            <label>Tiempo:</label>
+            <input type="text" name="tiempo" required>
+
+            <label>Días:</label>
+            <input type="text" name="dias" placeholder="Ej. Lunes, miércoles y viernes" required>
+
+            <label>ID del entrenador:</label>
+            <input type="number" name="id_entrenador" min="1" required>
+
+            <h3>Ejercicios de la rutina</h3>
+
+            <div id="lista-ejercicios">
+
+                <div class="ejercicio-rutina">
+                    <label>ID del ejercicio:</label>
+                    <input type="number" name="id_ejercicio" min="1" required>
+
+                    <label>Repeticiones:</label>
+                    <input type="number" name="repeticiones" min="1" required>
+                </div>
+
+            </div>
+
+            <button type="button" id="agregar-ejercicio">
+                Agregar otro ejercicio
+            </button>
+
+            <button type="submit">Registrar rutina</button>
+
+        </form>
+    `;
+
+    abrirModal('Registrar rutina', formulario);
+
+    document.getElementById('form-rutina')
+        .addEventListener('submit', registrarRutina);
+
+    document.getElementById('agregar-ejercicio')
+        .addEventListener('click', () => {
+
+            const lista = document.getElementById('lista-ejercicios');
+
+            const nuevoEjercicio = document.createElement('div');
+
+            nuevoEjercicio.classList.add('ejercicio-rutina');
+
+            nuevoEjercicio.innerHTML = `
+                <hr>
+
+                <label>ID del ejercicio:</label>
+                <input type="number" name="id_ejercicio" min="1" required>
+
+                <label>Repeticiones:</label>
+                <input type="number" name="repeticiones" min="1" required>
+            `;
+
+            lista.appendChild(nuevoEjercicio);
+
+        });
+
+}
+
+
+document.getElementById('registrar-rutina')
+    .addEventListener('click', () => {
+        formularioRutina();
+    });
+
+
+async function registrarRutina(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const filasEjercicios = formulario.querySelectorAll('.ejercicio-rutina');
+
+    const ejercicios = [];
+
+    filasEjercicios.forEach(fila => {
+
+        const id_ejercicio = Number(
+            fila.querySelector('[name="id_ejercicio"]').value
+        );
+
+        const repeticiones = Number(
+            fila.querySelector('[name="repeticiones"]').value
+        );
+
+        ejercicios.push({
+            id_ejercicio: id_ejercicio,
+            repeticiones: repeticiones
+        });
+
+    });
+
+    const datos = {
+        tiempo: formulario.elements.namedItem('tiempo').value,
+        dias: formulario.elements.namedItem('dias').value,
+        id_entrenador: Number(formulario.elements.namedItem('id_entrenador').value),
+        ejercicios: ejercicios
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}rutinas/crear/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al registrar rutina');
+        }
+
+        abrirModal('Registro exitoso',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID asignado: ${esc(resultado.id_rutina)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+
+}
+
+//aqui comienzan los update
+
+function formularioActualizarPrecio() {
+
+    const formulario = `
+        <form id="form-actualizar-precio">
+
+            <label>ID del producto:</label>
+            <input type="number" name="id_producto" min="1" required>
+
+            <label>Nuevo precio:</label>
+            <input type="number" name="precio_unitario" min="0" step="0.01" required>
+
+            <button type="submit">Actualizar precio</button>
+
+        </form>
+    `;
+
+    abrirModal('Actualizar precio de producto', formulario);
+
+    document.getElementById('form-actualizar-precio')
+        .addEventListener('submit', actualizarPrecioProducto);
+}
+
+
+document.getElementById('actualizar-precio')
+    .addEventListener('click', () => {
+        formularioActualizarPrecio();
+    });
+
+
+async function actualizarPrecioProducto(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        id_producto: Number(formulario.elements.namedItem('id_producto').value),
+        precio_unitario: Number(formulario.elements.namedItem('precio_unitario').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}productos/actualizar-precio/`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al actualizar precio');
+        }
+
+        abrirModal('Actualización exitosa',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID del producto: ${esc(resultado.id_producto)}</p>
+             <p>Nuevo precio: ${esc(resultado.nuevo_precio)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+
+}
+
+
+
+
+function formularioActualizarMensualidad() {
+
+    const formulario = `
+        <form id="form-actualizar-mensualidad">
+
+            <label>ID del plan:</label>
+            <input type="number" name="id_plan" min="1" required>
+
+            <label>Nueva mensualidad:</label>
+            <input type="number" name="mensualidad" min="0" step="0.01" required>
+
+            <button type="submit">Actualizar mensualidad</button>
+
+        </form>
+    `;
+
+    abrirModal('Actualizar mensualidad del plan', formulario);
+
+    document.getElementById('form-actualizar-mensualidad')
+        .addEventListener('submit', actualizarMensualidadPlan);
+}
+
+
+document.getElementById('actualizar-mensualidad')
+    .addEventListener('click', () => {
+        formularioActualizarMensualidad();
+    });
+
+
+async function actualizarMensualidadPlan(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        id_plan: Number(formulario.elements.namedItem('id_plan').value),
+        mensualidad: Number(formulario.elements.namedItem('mensualidad').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}planes/actualizar-mensualidad/`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al actualizar mensualidad');
+        }
+
+        abrirModal('Actualización exitosa',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID del plan: ${esc(resultado.id_plan)}</p>
+             <p>Nueva mensualidad: ${esc(resultado.nueva_mensualidad)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+
+}
+
+
+
+
+function formularioActualizarExistencias() {
+
+    const formulario = `
+        <form id="form-actualizar-existencias">
+
+            <label>ID del producto:</label>
+            <input type="number" name="id_producto" min="1" required>
+
+            <label>Nuevas existencias:</label>
+            <input type="number" name="existencias" min="0" step="1" required>
+
+            <button type="submit">Actualizar existencias</button>
+
+        </form>
+    `;
+
+    abrirModal('Actualizar existencias del producto', formulario);
+
+    document.getElementById('form-actualizar-existencias')
+        .addEventListener('submit', actualizarExistenciasProducto);
+}
+
+
+document.getElementById('actualizar-existencias')
+    .addEventListener('click', () => {
+        formularioActualizarExistencias();
+    });
+
+
+async function actualizarExistenciasProducto(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        id_producto: Number(formulario.elements.namedItem('id_producto').value),
+        existencias: Number(formulario.elements.namedItem('existencias').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}productos/actualizar-existencias/`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al actualizar existencias');
+        }
+
+        abrirModal('Actualización exitosa',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID del producto: ${esc(resultado.id_producto)}</p>
+             <p>Nuevas existencias: ${esc(resultado.nuevas_existencias)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+
+}
+
+
+
+
+function formularioActualizarEntrenador() {
+
+    const formulario = `
+        <form id="form-actualizar-entrenador">
+
+            <label>ID del cliente:</label>
+            <input type="number" name="id_cliente" min="1" required>
+
+            <label>ID del nuevo entrenador:</label>
+            <input type="number" name="id_entrenador" min="1" required>
+
+            <button type="submit">Actualizar entrenador</button>
+
+        </form>
+    `;
+
+    abrirModal('Cambiar entrenador del cliente', formulario);
+
+    document.getElementById('form-actualizar-entrenador')
+        .addEventListener('submit', actualizarEntrenadorCliente);
+}
+
+
+document.getElementById('actualizar-entrenador')
+    .addEventListener('click', () => {
+        formularioActualizarEntrenador();
+    });
+
+
+async function actualizarEntrenadorCliente(evento) {
+
+    evento.preventDefault();
+
+    const formulario = evento.target;
+
+    const datos = {
+        id_cliente: Number(formulario.elements.namedItem('id_cliente').value),
+        id_entrenador: Number(formulario.elements.namedItem('id_entrenador').value)
+    };
+
+    try {
+
+        const respuesta = await fetch(`${API_URL}clientes/actualizar-entrenador/`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || 'Error al actualizar entrenador');
+        }
+
+        abrirModal('Actualización exitosa',
+            `<p>${esc(resultado.mensaje)}</p>
+             <p>ID del cliente: ${esc(resultado.id_cliente)}</p>
+             <p>Nuevo ID del entrenador: ${esc(resultado.nuevo_id_entrenador)}</p>`);
+
+    } catch (error) {
+
+        abrirModal('Error', `<p>${esc(error.message)}</p>`);
+
+    }
+
+}

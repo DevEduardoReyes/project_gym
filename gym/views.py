@@ -1031,6 +1031,5 @@ def actualizar_entrenador_cliente(request):
             status=400
         )
 
-#funcion para el frontend
 def inicio(request):
     return render(request, 'index.html')
