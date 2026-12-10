@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>productos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<body>
+
+    <div class="container py-4">
+
+        <!-- ENCABEZADO -->
+        <header  class="mb-4 justify-content-between align-items-center">
+            <h2>Gestión de Productos</h2>
+            <p class="text-muted mb-0">
+                Administración de productos del gimnasio
+            </p>
+            <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </header>
+
+        <!-- OPERACIONES -->
+        <div class="row g-4">
+
+
+            <!-- LISTAR PRODUCTOS -->
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5><i class="bi bi-box-seam"></i> Listar productos</h5>
+
+                        <p class="text-muted">
+                            Consultar todos los productos registrados.
+                        </p>
+
+                        <button id="productos" class="btn btn-primary">
+                            Ver productos
+                        </button>
+
+                        <div class="mt-3">
+                            <h6 id="titulo-productos"></h6>
+                            <div id="resultado-productos" class="table-responsive"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REGISTRAR PRODUCTO -->
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5><i class="bi bi-plus-square"></i> Registrar producto</h5>
+
+                        <form id="form-producto">
+
+                            <div class="mb-3">
+                                <label for="nombre_producto" class="form-label">
+                                    Nombre del producto
+                                </label>
+                                <input
+                                    type="text"
+                                    id="nombre_producto"
+                                    name="nombre"
+                                    class="form-control"
+                                    placeholder="Nombre del producto"
+                                    required
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="precio_producto" class="form-label">
+                                    Precio unitario
+                                </label>
+                                <input
+                                    type="number"
+                                    id="precio_producto"
+                                    name="precio_unitario"
+                                    class="form-control"
+                                    placeholder="499.99"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="descripcion_producto" class="form-label">
+                                    Descripción
+                                </label>
+                                <textarea
+                                    id="descripcion_producto"
+                                    name="descripcion"
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="Descripción del producto"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="existencias_producto" class="form-label">
+                                    Existencias
+                                </label>
+                                <input
+                                    type="number"
+                                    id="existencias_producto"
+                                    name="existencias"
+                                    class="form-control"
+                                    placeholder="Cantidad disponible"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+                            </div>
+
+                            <button type="submit" class="btn btn-success">
+                                Registrar producto
+                            </button>
+
+                        </form>
+
+                        <div id="resultado-registro-producto" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ACTUALIZAR PRODUCTO -->
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5><i class="bi bi-pencil-square"></i> Actualizar producto</h5>
+
+                        <form method="post" action="{% url 'actualizar_producto' %}">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="id_producto_actualizar" class="form-label">
+                                    ID del producto
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="id_producto_actualizar"
+                                    name="id_producto"
+                                    class="form-control"
+                                    placeholder="ID del producto"
+                                    required
+                                >
+                            </div>
+                            <div class="mb-3">
+                                <label for="nombre_producto_actualizar" class="form-label">
+                                    nombre del producto a actualizar
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="nombre_producto_actualizar"
+                                    name="nombre_producto"
+                                    class="form-control"
+                                    placeholder="Dejar vacío para no modificar"
+                                    
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="nuevo_precio_producto" class="form-label">
+                                    Nuevo precio unitario
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="nuevo_precio_producto"
+                                    name="precio_unitario"
+                                    class="form-control"
+                                    placeholder="Dejar vacío para no modificar"
+                                    min="0"
+                                    step="0.01"
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="nueva_descripcion_producto" class="form-label">
+                                    Nueva descripción
+                                </label>
+
+                                <textarea
+                                    id="nueva_descripcion_producto"
+                                    name="descripcion"
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="Dejar vacío para no modificar"
+                                ></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-warning">
+                                Actualizar producto
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

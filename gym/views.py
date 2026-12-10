@@ -1,6 +1,7 @@
 from django.shortcuts import render
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from django.http import JsonResponse
-from django.db import connection
+from django.db import connection, transaction
 import json
 from django.views.decorators.csrf import csrf_exempt
 
@@ -549,93 +550,7 @@ def crear_ejercicio(request):
             status=400
         )
 
-@csrf_exempt
-def crear_membresia(request):
 
-    if request.method != 'POST':
-        return JsonResponse(
-            {'error': 'Método no permitido'},
-            status=405
-        )
-
-    try:
-        datos = json.loads(request.body)
-
-        fecha_inicio = datos.get('fecha_inicio')
-        fecha_vencimiento = datos.get('fecha_vencimiento')
-        estado = datos.get('estado', 'activa')
-        id_plan = datos.get('id_plan')
-        id_cliente = datos.get('id_cliente')
-
-        if not fecha_inicio or not fecha_vencimiento or not id_plan or not id_cliente:
-            return JsonResponse(
-                {'error': 'Faltan campos obligatorios'},
-                status=400
-            )
-
-        with connection.cursor() as cursor:
-            cursor.execute("""
-                insert into membresias
-                    (fecha_inicio, fecha_vencimiento, estado, id_plan, id_cliente)
-                values (%s, %s, %s, %s, %s)
-                returning id_membresia;
-            """, [fecha_inicio, fecha_vencimiento, estado, id_plan, id_cliente])
-
-            id_membresia = cursor.fetchone()[0]
-
-        return JsonResponse({
-            'mensaje': 'Membresía registrada correctamente',
-            'id_membresia': id_membresia
-        }, status=201)
-
-    except json.JSONDecodeError:
-        return JsonResponse(
-            {'error': 'JSON inválido'},
-            status=400
-        )
-
-@csrf_exempt
-def crear_pago(request):
-
-    if request.method != 'POST':
-        return JsonResponse(
-            {'error': 'Método no permitido'},
-            status=405
-        )
-
-    try:
-        datos = json.loads(request.body)
-
-        monto = datos.get('monto')
-        fecha = datos.get('fecha')
-        id_membresia = datos.get('id_membresia')
-
-        if monto is None or not fecha or not id_membresia:
-            return JsonResponse(
-                {'error': 'Todos los campos son obligatorios'},
-                status=400
-            )
-
-        with connection.cursor() as cursor:
-            cursor.execute("""
-                insert into pagos
-                    (monto, fecha, id_membresia)
-                values (%s, %s, %s)
-                returning id_pago;
-            """, [monto, fecha, id_membresia])
-
-            id_pago = cursor.fetchone()[0]
-
-        return JsonResponse({
-            'mensaje': 'Pago registrado correctamente',
-            'id_pago': id_pago
-        }, status=201)
-
-    except json.JSONDecodeError:
-        return JsonResponse(
-            {'error': 'JSON inválido'},
-            status=400
-        )
 
 @csrf_exempt
 def crear_asistencia(request):
@@ -989,5 +904,350 @@ def actualizar_entrenador_cliente(request):
             status=400
         )
 
+
+
+def buscar_cliente_nombre(request):
+
+    nombre = request.GET.get('nombre', '').strip()
+
+    if not nombre:
+        return JsonResponse({
+            'error': 'Debe ingresar un nombre para buscar'
+        }, status=400)
+
+    with connection.cursor() as cursor:
+
+        cursor.execute("""
+            SELECT
+                id_cliente,
+                nombre,
+                dni,
+                rtn,
+                telefono,
+                id_entrenador
+            FROM clientes
+            WHERE nombre ILIKE %s
+            ORDER BY nombre ASC;
+        """, [f'%{nombre}%'])
+
+        columnas = [columna[0] for columna in cursor.description]
+
+        clientes = [
+            dict(zip(columnas, fila))
+            for fila in cursor.fetchall()
+        ]
+
+    return JsonResponse({
+        'clientes': clientes
+    })
+
+
+
+def clienteperfil(request):
+    id_cliente = request.GET.get('id_cliente')
+
+    return render(request, 'clienteperfil.html', {
+        'id_cliente': id_cliente
+    })
+
+def membresias_cliente(request):
+
+    try:
+        id_cliente = int(request.GET.get('id_cliente', ''))
+    except ValueError:
+        return JsonResponse(
+            {'error': 'Debe proporcionar un ID de cliente válido'},
+            status=400
+        )
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            select
+                m.id_membresia,
+                m.fecha_inicio,
+                m.fecha_vencimiento,
+                m.estado,
+                p.tipo_plan,
+                p.jornada,
+                p.mensualidad
+            from membresias m
+            join planes p
+                on p.id_plan = m.id_plan
+            where m.id_cliente = %s
+            order by m.fecha_vencimiento desc;
+        """, [id_cliente])
+
+        columnas = [col[0] for col in cursor.description]
+        resultados = cursor.fetchall()
+
+    membresias = [
+        dict(zip(columnas, fila))
+        for fila in resultados
+    ]
+
+    return JsonResponse({
+        'membresias': membresias
+    })
+def consultar_precio_membresia(request):
+
+    if request.method != 'GET':
+        return JsonResponse(
+            {'error': 'Método no permitido'},
+            status=405
+        )
+
+    id_membresia = request.GET.get('id_membresia')
+
+    if not id_membresia:
+        return JsonResponse(
+            {'error': 'Debe proporcionar el ID de la membresía'},
+            status=400
+        )
+
+    try:
+
+        with connection.cursor() as cursor:
+
+            cursor.execute("""
+                SELECT
+                    m.id_membresia,
+                    m.id_cliente,
+                    p.mensualidad
+                FROM membresias m
+                INNER JOIN planes p
+                    ON m.id_plan = p.id_plan
+                WHERE m.id_membresia = %s;
+            """, [id_membresia])
+
+            fila = cursor.fetchone()
+
+            if fila is None:
+                return JsonResponse(
+                    {'error': 'Membresía no encontrada'},
+                    status=404
+                )
+
+        return JsonResponse({
+            'id_membresia': fila[0],
+            'id_cliente': fila[1],
+            'mensualidad': str(fila[2])
+        })
+
+    except Exception as error:
+        return JsonResponse(
+            {'error': str(error)},
+            status=500
+        )
+
+
+@csrf_exempt
+def crear_membresia(request):
+
+    if request.method != 'POST':
+        return JsonResponse(
+            {'error': 'Método no permitido'},
+            status=405
+        )
+
+    try:
+        datos = json.loads(request.body)
+
+        fecha_inicio = datos.get('fecha_inicio')
+        fecha_vencimiento = datos.get('fecha_vencimiento')
+        estado = datos.get('estado', 'activa')
+        id_plan = datos.get('id_plan')
+        id_cliente = datos.get('id_cliente')
+
+        if not fecha_inicio or not fecha_vencimiento or not id_plan or not id_cliente:
+            return JsonResponse(
+                {'error': 'Faltan campos obligatorios'},
+                status=400
+            )
+
+        with connection.cursor() as cursor:
+
+            cursor.execute("""
+                INSERT INTO membresias
+                    (fecha_inicio, fecha_vencimiento, estado, id_plan, id_cliente)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id_membresia;
+            """, [
+                fecha_inicio,
+                fecha_vencimiento,
+                estado,
+                id_plan,
+                id_cliente
+            ])
+
+            id_membresia = cursor.fetchone()[0]
+
+        return JsonResponse({
+            'mensaje': 'Membresía registrada correctamente',
+            'id_membresia': id_membresia
+        }, status=201)
+
+    except json.JSONDecodeError:
+        return JsonResponse(
+            {'error': 'JSON inválido'},
+            status=400
+        )
+
+@csrf_exempt
+def crear_pago(request):
+
+    if request.method != 'POST':
+        return JsonResponse(
+            {'error': 'Método no permitido'},
+            status=405
+        )
+
+    try:
+        datos = json.loads(request.body)
+
+        id_membresia = datos.get('id_membresia')
+        fecha = datos.get('fecha')
+        cai = datos.get('cai')
+        correlativo = datos.get('correlativo')
+
+        if not id_membresia or not fecha or not cai or not correlativo:
+            return JsonResponse(
+                {'error': 'Todos los campos son obligatorios'},
+                status=400
+            )
+
+        with transaction.atomic():
+
+            with connection.cursor() as cursor:
+
+                # Consultar membresía y precio del plan
+                cursor.execute("""
+                    SELECT
+                        m.id_membresia,
+                        p.mensualidad
+                    FROM membresias m
+                    INNER JOIN planes p
+                        ON m.id_plan = p.id_plan
+                    WHERE m.id_membresia = %s
+                    FOR UPDATE OF m;
+                """, [id_membresia])
+
+                membresia = cursor.fetchone()
+
+                if membresia is None:
+                    return JsonResponse(
+                        {'error': 'Membresía no encontrada'},
+                        status=404
+                    )
+
+                subtotal = Decimal(str(membresia[1]))
+
+                # Comprobar si ya existe un pago
+                cursor.execute("""
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM pagos
+                        WHERE id_membresia = %s
+                    );
+                """, [id_membresia])
+
+                if cursor.fetchone()[0]:
+                    return JsonResponse(
+                        {'error': 'Esta membresía ya tiene un pago registrado'},
+                        status=400
+                    )
+
+                # Calcular ISV del 15%
+                isv = (subtotal * Decimal('0.15')).quantize(
+                    Decimal('0.01'),
+                    rounding=ROUND_HALF_UP
+                )
+
+                total = subtotal + isv
+
+                # Registrar pago
+                cursor.execute("""
+                    INSERT INTO pagos
+                        (monto, fecha, id_membresia)
+                    VALUES (%s, %s, %s)
+                    RETURNING id_pago;
+                """, [total, fecha, id_membresia])
+
+                id_pago = cursor.fetchone()[0]
+
+                # Registrar factura
+                cursor.execute("""
+                    INSERT INTO facturas (
+                        id_pago,
+                        cai,
+                        isv,
+                        subtotal_factura,
+                        total_despues_isv,
+                        correlativo,
+                        fecha_de_emision
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    RETURNING id_factura;
+                """, [
+                    id_pago,
+                    cai,
+                    isv,
+                    subtotal,
+                    total,
+                    correlativo,
+                    fecha
+                ])
+
+                id_factura = cursor.fetchone()[0]
+
+        return JsonResponse({
+            'mensaje': 'Pago y factura registrados correctamente',
+            'id_pago': id_pago,
+            'id_factura': id_factura,
+            'subtotal': str(subtotal),
+            'isv': str(isv),
+            'total': str(total),
+            'cai': cai,
+            'correlativo': correlativo
+        }, status=201)
+
+    except json.JSONDecodeError:
+        return JsonResponse(
+            {'error': 'JSON inválido'},
+            status=400
+        )
+
+    except (InvalidOperation, TypeError, ValueError):
+        return JsonResponse(
+            {'error': 'Datos inválidos'},
+            status=400
+        )
+
+    except Exception as error:
+        return JsonResponse(
+            {'error': str(error)},
+            status=500
+        )
+
+
+
+
 def inicio(request):
     return render(request, 'index.html')
+
+def clientesfront(request):
+    return render(request, 'clientes.html')
+
+def ejerciciosfront(request):
+    return render(request, 'ejercicios.html')
+
+def entrenadoresfront(request):
+    return render(request, 'entrenadores.html')
+
+def planesfront(request):
+    return render(request, 'planes.html')
+
+def productosfront(request):
+    return render(request, 'productos.html')
+
+def rutinasfront(request):
+    return render(request, 'rutinas.html')

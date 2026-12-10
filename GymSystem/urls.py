@@ -22,4 +22,5 @@ urlpatterns = [
     #path('admin/', admin.site.urls),
     path('', views.inicio),
     path('api/', include('gym.urls')),
+    path('clienteperfil/', views.clienteperfil, name='clienteperfil'),
 ]

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rutinas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container mt-4">
+
+        <header class="mb-4 d-flex justify-content-between align-items-center">
+            <div>
+                <h2>Gestión de Rutinas</h2>
+                <p class="text-muted mb-0">
+                    Administración de rutinas del gimnasio
+                </p>
+            </div>
+    
+            <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </header>
+    
+        <div class="row g-4">
+    
+
+<!-- LISTAR RUTINAS -->
+<div class="col-md-6">
+    <div class="card shadow-sm h-100">
+        <div class="card-body">
+            <h5 class="card-title">Listar rutinas</h5>
+
+            <p class="card-text">
+                Consultar todas las rutinas registradas.
+            </p>
+
+            <button id="rutinas" class="btn btn-primary">
+                Ver rutinas
+            </button>
+
+            <div class="mt-3">
+                <h6 id="titulo-rutinas"></h6>
+                <div id="resultado-rutinas" class="table-responsive"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CREAR RUTINA -->
+<div class="col-md-6">
+    <div class="card shadow-sm h-100">
+        <div class="card-body">
+            <h5 class="card-title">Registrar nueva rutina</h5>
+
+            <form id="form-rutina">
+
+                <div class="mb-3">
+                    <label for="tiempo_rutina" class="form-label">
+                        Tiempo
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="tiempo_rutina"
+                        name="tiempo"
+                        placeholder="Ej. 60 minutos"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="dias_rutina" class="form-label">
+                        Días
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="dias_rutina"
+                        name="dias"
+                        placeholder="Ej. Lunes, miércoles y viernes"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_entrenador_rutina" class="form-label">
+                        ID del entrenador
+                    </label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="id_entrenador_rutina"
+                        name="id_entrenador"
+                        min="1"
+                        required
+                    >
+                </div>
+
+                <hr>
+
+                <h6>Ejercicios de la rutina</h6>
+
+                <div id="lista-ejercicios">
+
+                    <div class="ejercicio-rutina border rounded p-3 mb-3">
+
+                        <div class="mb-3">
+                            <label class="form-label">ID del ejercicio</label>
+                            <input
+                                type="number"
+                                name="id_ejercicio"
+                                class="form-control"
+                                min="1"
+                                required
+                            >
+                        </div>
+
+                        <div>
+                            <label class="form-label">Repeticiones</label>
+                            <input
+                                type="number"
+                                name="repeticiones"
+                                class="form-control"
+                                min="1"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button type="button" id="agregar-ejercicio" class="btn btn-outline-primary mb-3">
+                    <i class="bi bi-plus-circle"></i> Agregar otro ejercicio
+                </button>
+
+                <div>
+                    <button type="submit" class="btn btn-success">
+                        Registrar rutina
+                    </button>
+                </div>
+
+            </form>
+
+            <div id="resultado-registro-rutina" class="mt-3"></div>
+        </div>
+    </div>
+</div>
+
+    
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
