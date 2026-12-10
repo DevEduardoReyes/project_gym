@@ -227,17 +227,9 @@ def listar_ventas(request):
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            select
-                v.id_venta,
-                v.id_cliente,
-                c.nombre as cliente,
-                v.subtotal_venta,
-                v.total_articulos,
-                v.fecha
-            from ventas v
-            inner join clientes c
-                on c.id_cliente = v.id_cliente
-            order by v.fecha desc;
+            select * 
+            from viewlistar_ventas
+            order by fecha desc;
         """)
 
         columnas = [col[0] for col in cursor.description]
@@ -256,18 +248,9 @@ def listar_clientes(request):
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            select
-                c.id_cliente,
-                c.nombre,
-                c.dni,
-                c.rtn,
-                c.telefono,
-                c.id_entrenador,
-                e.nombre as entrenador
-            from clientes c
-            inner join entrenadores e
-                on e.id_entrenador = c.id_entrenador
-            order by c.nombre;
+            select *
+            from viewlistar_clientes
+            order by nombre;
         """)
 
         columnas = [col[0] for col in cursor.description]
@@ -286,12 +269,8 @@ def listar_entrenadores(request):
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            select
-                id_entrenador,
-                nombre,
-                dni,
-                telefono
-            from entrenadores
+            select *
+            from viewlistar_entrenadores
             order by nombre;
         """)
 
@@ -311,13 +290,8 @@ def listar_productos(request):
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            select
-                id_producto,
-                nombre,
-                precio_unitario,
-                descripcion,
-                existencias
-            from productos
+            select *
+            from viewlistar_productos
             order by nombre;
         """)
 
@@ -338,13 +312,8 @@ def listar_planes(request):
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            select
-                id_plan,
-                informacion_plan,
-                mensualidad,
-                jornada,
-                tipo_plan
-            from planes
+            select *
+            from viewlistar_planes
             order by tipo_plan, jornada;
         """)
 
@@ -365,16 +334,9 @@ def listar_rutinas(request):
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            select
-                r.id_rutina,
-                r.tiempo,
-                r.dias,
-                r.id_entrenador,
-                e.nombre as entrenador
-            from rutinas r
-            inner join entrenadores e
-                on e.id_entrenador = r.id_entrenador
-            order by r.id_rutina;
+            select *
+            from viewlistar_rutinas
+            order by id_rutina;
         """)
 
         columnas = [col[0] for col in cursor.description]
@@ -393,12 +355,8 @@ def listar_ejercicios(request):
 
     with connection.cursor() as cursor:
         cursor.execute("""
-            select
-                id_ejercicio,
-                nombre_ejercicio,
-                descripcion,
-                duracion
-            from ejercicios
+            select *
+            from viewlistar_ejercicios
             order by nombre_ejercicio;
         """)
 
